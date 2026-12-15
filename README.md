@@ -1,2 +1,2 @@
 # Repository for final project
-Final projec
+Final project
