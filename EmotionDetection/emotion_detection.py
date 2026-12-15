@@ -49,5 +49,4 @@ def emotion_detector(text_to_analyze):
         f"'dominant_emotion': '{dominant_emotion}'\n"
         "}"
     )
-
-
+    
