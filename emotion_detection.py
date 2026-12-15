@@ -3,7 +3,7 @@ import json
 
 def emotion_detector(text_to_analyze):
     # Define the URL for the sentiment analysis API
-    url = ''https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/NlpService/EmotionPredict'
+    url = 'https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/NlpService/EmotionPredict'
 
     # Create the payload with the text to be analyzed
     myobj = { "raw_document": { "text": text_to_analyze } }
@@ -13,21 +13,41 @@ def emotion_detector(text_to_analyze):
 
     # Make a POST request to the API with the payload and headers
     response = requests.post(url, json=myobj, headers=header)
+    
+    # Parse the response from the API
+    formatted_response = json.loads(response.text)
+    
+    # Estrai prima il dizionario 'emotion' dal primo elemento della lista
+    emotions = formatted_response['emotionPredictions'][0]['emotion']
+    
+    
+    anger_score = emotions['anger']
+    disgust_score = emotions['disgust']
+    fear_score = emotions['fear']
+    joy_score = emotions['joy']
+    sadness_score = emotions['sadness']
+        
+    
+    # Calcolate dominant_emotion
+    scores = {
+        "anger": anger_score,
+        "disgust": disgust_score,
+        "fear": fear_score,
+        "joy": joy_score,
+        "sadness": sadness_score,
+    }
+    dominant_emotion = max(scores, key=scores.get)
 
-    # If the response status code is 200, extract the label and score from the response
-    if response.status_code == 200:
-        # Parse the response from the API
-        formatted_response = json.loads(response.text)
-        label = formatted_response['documentSentiment']['label']
-        score = formatted_response['documentSentiment']['score']
-    # If the response status code is 500, set label and score to None
-    elif response.status_code == 500:
-        label = None
-        score = None
-    # For any other unexpected status codes, set label and score to None
-    else:
-        label = None
-        score = None
+    # return string
+    return (
+        "{\n"
+        f"'anger': {anger_score},\n"
+        f"'disgust': {disgust_score},\n"
+        f"'fear': {fear_score},\n"
+        f"'joy': {joy_score},\n"
+        f"'sadness': {sadness_score},\n"
+        f"'dominant_emotion': '{dominant_emotion}'\n"
+        "}"
+    )
 
-    # Return the label and score in a dictionary
-    return {'label': label, 'score': score}
+
